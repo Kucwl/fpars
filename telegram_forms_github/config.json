@@ -1,7 +1,7 @@
 {
   "channel": "fgymtes",
-  "full_name": "ТВОЁ ФИО",
-  "telegram": "@ТВОЙ_USERNAME",
+  "full_name": "Петух Иванов Курикович",
+  "telegram": "@kurkur",
   "check_interval": 15,
   "time_intervals": [
     "17:30-18:30"
