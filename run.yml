@@ -1,0 +1,30 @@
+name: autofill
+
+on:
+  workflow_dispatch:
+    inputs:
+      interval:
+        description: "Интервал, напр. 18:30-19:30 (если пусто, берётся из config.txt)"
+        required: false
+  schedule:
+    # Время в UTC! Подстрой под время, когда обычно приходит пост
+    # (ставь за 10-20 минут до него). Пн-Пт 14:00 UTC.
+    - cron: "0 14 * * 1-5"
+
+concurrency:
+  group: autofill
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python src/main.py
+        env:
+          INTERVAL: ${{ inputs.interval }}
