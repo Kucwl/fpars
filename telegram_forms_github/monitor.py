@@ -328,10 +328,22 @@ def main():
 
     end_time = time.monotonic() + duration * 60
 
+        end_time = time.monotonic() + duration * 60
+
     while time.monotonic() < end_time:
+        print(
+            f"\n[{datetime.now(UTC_PLUS_5).strftime('%H:%M:%S')}] "
+            "Проверяю Telegram...",
+            flush=True
+        )
 
         try:
             posts = get_posts(channel)
+
+            print(
+                f"[TELEGRAM] Получено публикаций: {len(posts)}",
+                flush=True
+            )
 
             for post in posts:
                 identifier = post_hash(post)
@@ -339,82 +351,56 @@ def main():
                 if identifier in seen:
                     continue
 
-                seen.add(identifier)
+                local_date = post["date"].astimezone(UTC_PLUS_5)
 
-                local_date = post["date"].astimezone(
-                    UTC_PLUS_5
-                )
+                print("[NEW] Найдена новая публикация.")
+                print("[DATE]", local_date)
+                print("[TEXT]", post["text"])
 
-                if not check_interval(
-                    local_date,
-                    intervals
-                ):
+                if not check_interval(local_date, intervals):
+                    print("[SKIP] Публикация вне временного интервала.")
                     continue
 
-                print("\n" + "=" * 55)
-                print("НАЙДЕНА ПУБЛИКАЦИЯ С ФОРМОЙ")
-                print(
-                    "Дата:",
-                    local_date.strftime("%d.%m.%Y %H:%M:%S")
-                )
-                print("Текст:", post["text"])
+                seen.add(identifier)
 
                 for link in post["links"]:
+                    print("[FORM]", link)
 
                     form_id = get_form_id(link)
-
-                    print("Ссылка:", link)
-
-                    if not form_id:
-                        print("[SKIP] Не удалось определить ID.")
-                        continue
 
                     if form_id not in allowed_forms:
                         print("[SKIP] Форма не разрешена.")
                         continue
 
                     if form_id in submitted:
-                        print("[SKIP] Эта форма уже отправлялась.")
+                        print("[SKIP] Форма уже обработана.")
                         continue
 
                     if len(submitted) >= max_submissions:
-                        print("[LIMIT] Достигнут лимит отправок.")
+                        print("[LIMIT] Достигнут лимит.")
                         continue
 
-                    try:
-                        success = submit_form(
-                            form_id,
-                            full_name,
-                            telegram
-                        )
+                    success = submit_form(
+                        form_id,
+                        full_name,
+                        telegram
+                    )
 
-                        if success:
-                            submitted.append(form_id)
-
-                            save_json(
-                                SUBMITTED_FILE,
-                                submitted
-                            )
-
-                            print("[SUCCESS] Ответ отправлен.")
-
-                    except requests.RequestException as error:
-                        print("[FORM ERROR]", error)
-
-                    except Exception as error:
-                        print("[FORM ERROR]", error)
+                    if success:
+                        submitted.append(form_id)
+                        save_json(SUBMITTED_FILE, submitted)
 
             save_json(SEEN_FILE, sorted(seen))
 
         except requests.RequestException as error:
-            print("[TELEGRAM ERROR]", error)
+            print("[TELEGRAM ERROR]", repr(error), flush=True)
 
         except Exception as error:
-            print("[ERROR]", error)
+            print("[ERROR]", repr(error), flush=True)
 
         time.sleep(interval)
 
-    print("\nМониторинг завершён.")
+    print("[FINISH] Мониторинг завершён.")
 
 
 if __name__ == "__main__":
