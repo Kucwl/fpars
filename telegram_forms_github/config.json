@@ -1,0 +1,11 @@
+{
+  "channel": "fgymtes",
+  "check_interval_seconds": 20,
+  "duration_minutes": 120,
+  "time_intervals": [
+    "17:30-18:30",
+    "18:30-19:30",
+    "19:30-20:30",
+    "20:30-21:30"
+  ]
+}
